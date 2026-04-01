@@ -26,9 +26,13 @@
                 <% } %>
             </nav>
             
-            <div class="social-links">
+            <div class="social-links" style="display: flex; align-items: center; justify-content: center; gap: 15px;">
                 <a href="https://github.com/zebingao" target="_blank" title="GitHub">GitHub</a>
                 <a href="mailto:你的邮箱@xxx.com" target="_blank" title="Email">Email</a>
+    
+                <a class="theme-toggle" id="theme-toggle" title="切换主题" style="cursor: pointer; font-size: 1.1em;">
+                    <span id="theme-icon">🌙</span>
+                </a>
             </div>
         </aside>
 
@@ -58,7 +62,7 @@
                 <h3><i class="iconfont icon-calendar"></i> 日历</h3>
                 <div class="calendar-container">
                     <div class="calendar-header">
-                        <span class="month"><%= date(Date.now(), 'MMMM YYYY') %></span>
+                        <span class="month" id="calendar-month"></span>
                     </div>
                     <div class="calendar-days">
                         <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
@@ -71,17 +75,49 @@
 
     </div>
     <script>
+    const toggleBtn = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    const htmlElement = document.documentElement;
+
+    const currentTheme = localStorage.getItem('theme');
+
+    if (currentTheme === 'dark') {
+        htmlElement.setAttribute('data-theme', 'dark');
+        themeIcon.innerText = '☀️'; // 变成了太阳
+    }
+
+    toggleBtn.addEventListener('click', () => {
+        let theme = htmlElement.getAttribute('data-theme');
+        
+        if (theme === 'dark') {
+            htmlElement.removeAttribute('data-theme');
+            localStorage.setItem('theme', 'light');
+            themeIcon.innerText = '🌙'; // 变回月亮
+        } else {
+            htmlElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('theme', 'dark');
+            themeIcon.innerText = '☀️'; // 变成太阳
+        }
+    });
+
     function buildCalendar() {
         const grid = document.getElementById('calendar-grid');
-        if (!grid) return;
+        const monthHeader = document.getElementById('calendar-month'); // 🎯 获取标题元素
+        if (!grid || !monthHeader) return;
         
         const now = new Date();
         const year = now.getFullYear();
         const month = now.getMonth();
         const today = now.getDate();
         
+        // 🎯 动态写入当前的月份和年份
+        const monthNames = ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
+        monthHeader.innerText = `${monthNames[month]} ${year}`;
+        
         const firstDay = new Date(year, month, 1).getDay();
         const daysInMonth = new Date(year, month + 1, 0).getDate();
+        
+        grid.innerHTML = ''; // 清空旧数据
         
         // 填充空白
         for (let i = 0; i < firstDay; i++) {
